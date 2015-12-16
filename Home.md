@@ -1,4 +1,3 @@
-Welcome to the main.cpp wiki!
 #define WIN32_LEAN_AND_MEAN
 #define WIN32_EXTRA_LEAN
 
@@ -29,7 +28,8 @@ int WINAPI WinMain(HINSTANCE hInstance,
     const int windowHeight = 768;
     const int windowBPP = 16;
 
-
+	int numberer = 0;
+	int timekeep = 0;
 	int score = 0;
 	// Keeps the score
 
@@ -90,11 +90,12 @@ int WINAPI WinMain(HINSTANCE hInstance,
 
 	// load game sounds
 	// Load Sound
-	LPCSTR gameSounds[3] = { "Audio/who10Edit.wav", "Audio/shot007.wav", "Audio/explosion2.wav" };
+	LPCSTR gameSounds[4] = { "Audio/who10Edit.wav", "Audio/shot007.wav", "Audio/explosion2.wav", "Audio/BGMusic.wav" };
 
 	//theSoundMgr->add("Theme", gameSounds[0]);
 	theSoundMgr->add("Shot", gameSounds[1]);
 	theSoundMgr->add("Explosion", gameSounds[2]);
+	theSoundMgr->add("BK_Music", gameSounds[3]);
 
 	// load game fontss
 	// Load Fonts
@@ -106,20 +107,6 @@ int WINAPI WinMain(HINSTANCE hInstance,
 	string StringScore = "";
 
 	// Create vector array of textures
-
-	for (int astro = 0; astro < 9; astro++)
-	{
-		theMissile.push_back(new cMissile);
-		theMissile[astro]->setSpritePos(glm::vec2(windowWidth / (rand() % 5 + 1), 0));
-		theMissile[astro]->setSpriteTranslation(glm::vec2((rand() % 4 + 1), 25)); 
-		int randMissile = rand() % 4;
-		theMissile[astro]->setTexture(theGameTextures[randMissile]->getTexture());
-		theMissile[astro]->setTextureDimensions(theGameTextures[randMissile]->getTWidth(), theGameTextures[randMissile]->getTHeight());
-		theMissile[astro]->setSpriteCentre();
-		theMissile[astro]->setMissileVelocity(glm::vec2(glm::vec2(0.0f, 0.0f)));
-		theMissile[astro]->setActive(true);
-		theMissile[astro]->setMdlRadius();
-	}
 
 	//Created the 10 Missiles 
 	//Sets their spawn and movement
@@ -198,7 +185,6 @@ int WINAPI WinMain(HINSTANCE hInstance,
 	PlayerSprite.attachSoundMgr(theSoundMgr);
 
 
-
 	gameState theGameState = PLAYING;
 	btnTypes theBtnType = EXIT;
 
@@ -241,12 +227,59 @@ int WINAPI WinMain(HINSTANCE hInstance,
 		case PLAYING:
 
 			spriteBkgd.render();
-			
+
 			PlayerSprite.render();
 
 			theFontMgr->getFont("Space")->printText("The Evade", FTPoint(0.0f, -1.0f, 0.0f));
 			StringScore = "Score: " + std::to_string(score);
-			theFontMgr->getFont("Space")->printText(StringScore.c_str() , FTPoint(840.0f, -1.0f, 0.0f));
+			theFontMgr->getFont("Space")->printText(StringScore.c_str(), FTPoint(840.0f, -1.0f, 0.0f));
+
+			PlayerSprite.update(elapsedTime);
+			{
+
+				vector<cMissile*>::iterator MissileIterator = theMissile.begin();
+
+				while (MissileIterator != theMissile.end())
+				{
+					if ((*MissileIterator)->isActive() == false)
+					{
+						MissileIterator = theMissile.erase(MissileIterator);
+						numberer--;
+						score = score++;
+					}
+					else if (PlayerSprite.collidedWith(PlayerSprite.getBoundingRect(), (*MissileIterator)->getBoundingRect()))
+					{
+						theGameState = playButton.update(theGameState, MENU);
+					}
+					else
+					{
+						(*MissileIterator)->update(elapsedTime);
+						(*MissileIterator)->render();
+						++MissileIterator;
+					}
+				}
+			}
+
+
+			timekeep++;
+
+				if (timekeep > 50)
+				{
+					theMissile.push_back(new cMissile);
+					theMissile[numberer]->setSpritePos(glm::vec2(windowWidth / (rand() % 5 + 1), 0));
+					theMissile[numberer]->setSpriteTranslation(glm::vec2((rand() % 4 + 1), 25));
+					int randMissile = rand() % 4;
+					theMissile[numberer]->setTexture(theGameTextures[randMissile]->getTexture());
+					theMissile[numberer]->setTextureDimensions(theGameTextures[randMissile]->getTWidth(), theGameTextures[randMissile]->getTHeight());
+					theMissile[numberer]->setSpriteCentre();
+					theMissile[numberer]->setMissileVelocity(glm::vec2(glm::vec2(0.0f, 0.0f)));
+					theMissile[numberer]->setActive(true);
+					theMissile[numberer]->setMdlRadius();
+
+					numberer++;
+
+					timekeep = 0;
+				}
 
 			// render button and reset clicked to false
 
