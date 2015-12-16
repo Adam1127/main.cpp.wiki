@@ -185,7 +185,7 @@ int WINAPI WinMain(HINSTANCE hInstance,
 	PlayerSprite.attachSoundMgr(theSoundMgr);
 
 
-	gameState theGameState = PLAYING;
+	gameState theGameState = MENU;
 	btnTypes theBtnType = EXIT;
 
     //This is the mainloop, we render frames until isRunning returns false
@@ -198,6 +198,7 @@ int WINAPI WinMain(HINSTANCE hInstance,
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+		
 		switch (theGameState)
 		{
 		case MENU:
@@ -228,15 +229,8 @@ int WINAPI WinMain(HINSTANCE hInstance,
 
 			spriteBkgd.render();
 
-			PlayerSprite.render();
-
-			theFontMgr->getFont("Space")->printText("The Evade", FTPoint(0.0f, -1.0f, 0.0f));
-			StringScore = "Score: " + std::to_string(score);
-			theFontMgr->getFont("Space")->printText(StringScore.c_str(), FTPoint(840.0f, -1.0f, 0.0f));
-
 			PlayerSprite.update(elapsedTime);
 			{
-
 				vector<cMissile*>::iterator MissileIterator = theMissile.begin();
 
 				while (MissileIterator != theMissile.end())
@@ -255,10 +249,18 @@ int WINAPI WinMain(HINSTANCE hInstance,
 					{
 						(*MissileIterator)->update(elapsedTime);
 						(*MissileIterator)->render();
+
 						++MissileIterator;
 					}
 				}
 			}
+
+			PlayerSprite.render();
+
+			theFontMgr->getFont("Space")->printText("The Evade", FTPoint(0.0f, -1.0f, 0.0f));
+			StringScore = "Score: " + std::to_string(score);
+			theFontMgr->getFont("Space")->printText(StringScore.c_str(), FTPoint(840.0f, -1.0f, 0.0f));
+
 
 
 			timekeep++;
